@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Camera Hub – OBS output</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none; }
+    video { width: 100vw; height: 100vh; object-fit: contain; display: block; }
+    #err { position: fixed; left: 12px; bottom: 12px; color: #f87171; font: 16px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <video id="v" autoplay playsinline></video>
+  <div id="err" hidden></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/receiver.js"></script>
+  <script src="/js/obs.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>LAN Camera Hub – Camera</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◉</span> LAN Camera Hub</div>
+    <span id="connPill" class="pill">Connecting…</span>
+  </header>
+
+  <main class="container narrow">
+    <div id="alert" class="alert hidden" role="alert"></div>
+
+    <div class="video-box mobile-preview">
+      <video id="preview" autoplay playsinline muted></video>
+      <div id="previewOverlay" class="overlay">Camera is off.<br>Tap "Enable camera" and allow access.</div>
+    </div>
+
+    <div class="card">
+      <div class="status-list">
+        <div><span>PC connection</span><b id="stServer">Connecting…</b></div>
+        <div><span>Streaming</span><b id="stStream">Off</b></div>
+        <div><span>PC receiving</span><b id="stRecv">No</b></div>
+      </div>
+      <div class="row"><button id="camBtn" class="btn btn-primary btn-lg">Enable camera</button></div>
+      <div class="row">
+        <button id="startBtn" class="btn btn-success btn-lg" disabled>Start streaming</button>
+        <button id="stopBtn" class="btn btn-lg" disabled>Stop streaming</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <label>Device name <input id="name" maxlength="40" autocomplete="off"></label>
+      <label>Camera
+        <select id="facing"><option value="environment">Rear camera</option><option value="user">Front camera</option></select>
+      </label>
+      <label>Quality
+        <select id="quality"><option value="low">Low – 480p</option><option value="medium" selected>Medium – 720p</option><option value="high">High – 1080p</option></select>
+      </label>
+      <label>Frame rate
+        <select id="fps"><option value="15">15 fps</option><option value="24">24 fps</option><option value="30" selected>30 fps</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="mic"> Send microphone audio</label>
+      <p class="muted small">The camera and microphone are only used after you tap <b>Enable camera</b> and allow access.
+        Video goes directly to your PC over Wi-Fi and never leaves your local network. Keep this page open while streaming.</p>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/camera.js"></script>
+</body>
+</html>

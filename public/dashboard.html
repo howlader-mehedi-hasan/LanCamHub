@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Camera Hub – Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◉</span> LAN Camera Hub</div>
+    <span id="serverStatus" class="pill">Connecting…</span>
+  </header>
+
+  <main class="container">
+    <div id="alert" class="alert hidden" role="alert"></div>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Connect a phone</h2>
+        <div class="qr-wrap"><img id="qr" alt="QR code for the phone connection URL"></div>
+        <div class="tabs">
+          <button id="tabCamera" class="tab active">Camera link</button>
+          <button id="tabSetup" class="tab">Certificate setup (first time)</button>
+        </div>
+        <p id="qrHint" class="muted small" style="text-align:center"></p>
+        <label for="mobileUrl">Mobile URL</label>
+        <div class="row"><input id="mobileUrl" readonly><button id="copyMobile" class="btn">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Server</h2>
+        <dl class="kv">
+          <dt>Status</dt><dd><span id="kvStatus" class="pill">–</span></dd>
+          <dt>Local IP</dt><dd><select id="ipSelect" title="Pick the address of the Wi-Fi/Ethernet network your phone is on"></select></dd>
+          <dt>Port</dt><dd><div class="row"><input id="portInput" type="number" min="1024" max="65535"><button id="applyPort" class="btn">Apply</button></div></dd>
+          <dt>Connected phones</dt><dd><strong id="deviceCount">0</strong></dd>
+        </dl>
+        <details>
+          <summary>Phone can't connect?</summary>
+          <ul>
+            <li>Phone and PC must be on the <b>same Wi-Fi network</b> (not guest Wi-Fi, not mobile data).</li>
+            <li>If the PC has several addresses, pick the one of your Wi-Fi/Ethernet adapter above and rescan.</li>
+            <li><b>Windows Firewall:</b> allow Node.js on <i>Private</i> networks and make sure your Wi-Fi is set to <i>Private</i> (see README).</li>
+            <li><b>Security warning on the phone?</b> Use the "Certificate setup" tab to install the certificate once.</li>
+            <li>Some routers block devices from seeing each other ("AP/client isolation"). Disable it in the router settings.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Cameras</h2><span class="muted small">Previews use the phone's live WebRTC stream</span></div>
+      <div id="devices" class="devices"></div>
+      <p id="noDevices" class="empty">No phones connected yet. Scan the QR code with your phone's camera.</p>
+    </section>
+
+    <section class="card" id="obs">
+      <div class="card-head"><h2>OBS Integration</h2><span id="obsStatus" class="pill">–</span></div>
+      <div class="grid-2">
+        <dl class="kv">
+          <dt>Camera for OBS</dt><dd><select id="obsDevice"></select></dd>
+          <dt>Resolution</dt><dd id="obsRes">–</dd>
+          <dt>Aspect ratio</dt><dd id="obsAspect">–</dd>
+          <dt>Audio</dt><dd id="obsAudio">–</dd>
+        </dl>
+        <div>
+          <label for="obsUrl">OBS Browser Source URL (follows the camera selected here)</label>
+          <div class="row">
+            <input id="obsUrl" readonly>
+            <button id="copyObs" class="btn btn-primary">Copy</button>
+            <button id="previewObs" class="btn">Preview</button>
+          </div>
+          <p class="muted small">Each camera card also has <b>Copy OBS URL</b> for a fixed per-phone URL (use one Browser Source per phone).
+            OBS on another PC: <code id="obsLanUrl">–</code></p>
+        </div>
+      </div>
+      <details>
+        <summary>How to add it in OBS Studio</summary>
+        <ol class="steps">
+          <li>Start streaming on the phone, then click <b>Copy</b> above.</li>
+          <li>In OBS: <b>Sources</b> panel → <b>+</b> → <b>Browser</b> → name it (e.g. "Phone camera") → OK.</li>
+          <li>Paste the URL into <b>URL</b>. Set <b>Width 1920</b>, <b>Height 1080</b> (or your canvas size).</li>
+          <li>Tick <b>Control audio via OBS</b> if you stream the phone microphone.</li>
+          <li>Leave "Shutdown source when not visible" <b>unticked</b> so the stream stays connected. Click OK.</li>
+          <li>Right-click the source → <b>Transform → Fit to screen</b>. See docs/OBS.md for details.</li>
+        </ol>
+      </details>
+    </section>
+  </main>
+
+  <template id="deviceTpl">
+    <article class="device">
+      <div class="video-box"><video autoplay playsinline muted></video><div class="overlay"></div></div>
+      <div class="device-body">
+        <div class="device-head">
+          <div><strong class="d-name"></strong><div class="muted small d-meta"></div></div>
+          <span class="badge d-badge"></span>
+        </div>
+        <div class="muted small d-res"></div>
+        <div class="row wrap">
+          <select class="d-quality" title="Resolution"><option value="low">480p</option><option value="medium">720p</option><option value="high">1080p</option></select>
+          <select class="d-fps" title="Frame rate"><option value="15">15 fps</option><option value="24">24 fps</option><option value="30">30 fps</option></select>
+          <button class="btn btn-sm d-preview">Pause preview</button>
+          <button class="btn btn-sm d-audio">Unmute</button>
+          <button class="btn btn-sm d-full">Fullscreen</button>
+          <button class="btn btn-sm d-obs">Copy OBS URL</button>
+          <button class="btn btn-sm btn-danger d-kick">Disconnect</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/receiver.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
